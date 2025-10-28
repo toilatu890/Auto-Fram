@@ -1,0 +1,100 @@
+-- Auto Farm Script
+-- Hey man don't try to steal Logic 😡✌️
+-- free
+-- hehhehehe 
+-- Ok like for me
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+
+local AddCandyServer = ReplicatedStorage:WaitForChild("AddCandyServer")
+
+local FARM_ENABLED = true
+local TP_DELAY = 0.1 --- Nah Id Win🤫
+local COLLECT_DELAY = 0.1 --
+
+local function findAllCandyCorn()
+    local candyCorns = {}
+    for _, obj in pairs(Workspace:GetDescendants()) do
+        if obj.Name == "CandyCorn" then
+            table.insert(candyCorns, obj)
+        end
+    end
+    return candyCorns
+end
+
+local function getPosition(candyCorn)
+    if candyCorn:IsA("Model") then
+        if candyCorn.PrimaryPart then
+            return candyCorn.PrimaryPart.Position
+        else
+            return candyCorn:GetPivot().Position
+        end
+    elseif candyCorn:IsA("BasePart") then
+        return candyCorn.Position
+    elseif candyCorn:FindFirstChildWhichIsA("BasePart") then
+        return candyCorn:FindFirstChildWhichIsA("BasePart").Position
+    end
+    return nil
+end
+
+local function teleportToCandyCorn(candyCorn)
+    if not character or not humanoidRootPart then
+        character = player.Character
+        if not character then return false end
+        humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+        if not humanoidRootPart then return false end
+    end
+    
+    local targetPosition = getPosition(candyCorn)
+    if targetPosition then
+        humanoidRootPart.CFrame = CFrame.new(targetPosition)
+        return true
+    end
+    return false
+end
+
+local function collectCandy(candyCorn)
+    pcall(function()
+        AddCandyServer:FireServer(candyCorn)
+    end)
+end
+
+local function startFarming()
+    while FARM_ENABLED do
+        local candyCorns = findAllCandyCorn()
+        
+        if #candyCorns == 0 then
+            task.wait(3)
+        else
+            for i, candyCorn in ipairs(candyCorns) do
+                if not FARM_ENABLED then break end
+                
+                if candyCorn and candyCorn.Parent then
+                    if teleportToCandyCorn(candyCorn) then
+                        task.wait(TP_DELAY)
+                        collectCandy(candyCorn)
+                        task.wait(COLLECT_DELAY)
+                    end
+                end
+            end
+            task.wait(1)
+        end
+    end
+end
+
+player.CharacterAdded:Connect(function(newChar)
+    task.wait(1)
+    character = newChar
+    humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+end)
+
+task.spawn(function()
+    pcall(startFarming)
+end)
+print("My mom is a bit homeless😡✌️🥶✌️")
